@@ -101,6 +101,7 @@ jq -c '.state = "CHANGES_REQUESTED" | .id = 7' <<< "$owner" | jq -s --argjson o 
 echo "[[$owner, {\"id\":6,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"CHANGES_REQUESTED\",\"commit_id\":\"reviewed\"}]]" > "$scratch/reviews"; reject 'Dependabot with CodeRabbit change request'
 echo "[[$owner, {\"id\":6,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"CHANGES_REQUESTED\",\"commit_id\":\"older\"}]]" > "$scratch/reviews"
 "$ROOT/script/require_review.sh"  # a change request on an older head does not block
+echo "[[$owner, {\"id\":6,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"CHANGES_REQUESTED\",\"commit_id\":\"reviewed\"}, {\"id\":7,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"COMMENTED\",\"commit_id\":\"reviewed\"}]]" > "$scratch/reviews"; reject 'CodeRabbit change request followed by a comment-only review'
 echo "[[$owner]]" > "$scratch/reviews"
 jq '.[1] = .[0] | .[1].data.repository.pullRequest.reviewThreads.nodes[0].isResolved = false' "$scratch/resolved" > "$scratch/threads"; reject 'Dependabot unresolved thread'
 cp "$scratch/resolved" "$scratch/threads"

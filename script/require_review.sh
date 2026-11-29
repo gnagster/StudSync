@@ -45,7 +45,12 @@ if [[ "$dependabot" == true ]]; then
       | max_by(.id) | . != null and .state == "APPROVED" and .commit_id == $sha
     ' <<< "$reviews" > /dev/null \
         || fail "Dependabot PR #$number needs the repository owner's approving review of the current head $expected (CodeRabbit and Codex do not reliably review bot PRs)."
-    if jq -e --arg sha "$expected" '. != null and .state == "CHANGES_REQUESTED" and .commit_id == $sha' <<< "$coderabbit" > /dev/null; then
+    # Comment-only reviews do not lift an earlier change request.
+    if jq -e --arg sha "$expected" '
+      [ .[][] | select(.user.login == "coderabbitai[bot]" and .user.type == "Bot"
+          and (.state | IN("APPROVED", "CHANGES_REQUESTED", "DISMISSED"))) ]
+      | max_by(.id) | . != null and .state == "CHANGES_REQUESTED" and .commit_id == $sha
+    ' <<< "$reviews" > /dev/null; then
         fail "CodeRabbit requested changes on head $expected of Dependabot PR #$number; handle its feedback first."
     fi
     # Each Codex review section that refers to the current head must be clean on its own.
