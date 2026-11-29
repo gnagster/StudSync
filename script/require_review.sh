@@ -38,20 +38,20 @@ codex_clean() {
 
 if [[ "$dependabot" == true ]]; then
     # CodeRabbit skips bot PRs and Codex does not review them reliably, so a maintainer's
-    # approval of the current head replaces both bot reviews. Bot findings still block.
+    # owner's approval of the current head replaces both bot reviews. Bot findings still block.
     jq -e --arg sha "$expected" '
-      [ .[][] | select(.user.type == "User" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))
+      [ .[][] | select(.user.type == "User" and .author_association == "OWNER"
           and (.state | IN("APPROVED", "CHANGES_REQUESTED", "DISMISSED"))) ]
       | max_by(.id) | . != null and .state == "APPROVED" and .commit_id == $sha
     ' <<< "$reviews" > /dev/null \
-        || fail "Dependabot PR #$number needs a maintainer's approving review of the current head $expected (CodeRabbit and Codex do not reliably review bot PRs)."
+        || fail "Dependabot PR #$number needs the repository owner's approving review of the current head $expected (CodeRabbit and Codex do not reliably review bot PRs)."
     if jq -e '. != null and .state == "CHANGES_REQUESTED"' <<< "$coderabbit" > /dev/null; then
         fail "CodeRabbit requested changes on Dependabot PR #$number; handle its feedback first."
     fi
-    if [[ "$codex" != null ]] && jq -e --arg sha "$expected" '.code_review.commit_sha == $sha' <<< "$codex" > /dev/null && ! codex_clean; then
-        fail "Codex reviewed head $expected of Dependabot PR #$number but its summary is not clean (findings or unfinished review)."
-    fi
-    who="Dependabot PR: a maintainer approved"
+    # Each Codex review section that refers to the current head must be clean on its own.
+    jq -e --arg sha "$expected" "[.code_review, .security_review] | map(select(. != null and .commit_sha == \$sha)) | all($clean_review)" <<< "$codex" > /dev/null \
+        || fail "Codex reviewed head $expected of Dependabot PR #$number but its code or security review is not clean (findings or unfinished review)."
+    who="Dependabot PR: the owner approved"
 else
     [[ "$coderabbit" != null ]] \
         || fail "CodeRabbit has not reviewed PR #$number yet. Comment '@coderabbitai review' if it skipped the PR."
