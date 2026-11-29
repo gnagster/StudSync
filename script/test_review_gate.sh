@@ -99,6 +99,8 @@ for field in '.commit_id = "older"' '.author_association = "NONE"' '.author_asso
 done
 jq -c '.state = "CHANGES_REQUESTED" | .id = 7' <<< "$owner" | jq -s --argjson o "$owner" '[[$o, .[0]]]' > "$scratch/reviews"; reject 'newer maintainer change request'
 echo "[[$owner, {\"id\":6,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"CHANGES_REQUESTED\",\"commit_id\":\"reviewed\"}]]" > "$scratch/reviews"; reject 'Dependabot with CodeRabbit change request'
+echo "[[$owner, {\"id\":6,\"user\":{\"login\":\"coderabbitai[bot]\",\"type\":\"Bot\"},\"state\":\"CHANGES_REQUESTED\",\"commit_id\":\"older\"}]]" > "$scratch/reviews"
+"$ROOT/script/require_review.sh"  # a change request on an older head does not block
 echo "[[$owner]]" > "$scratch/reviews"
 jq '.[1] = .[0] | .[1].data.repository.pullRequest.reviewThreads.nodes[0].isResolved = false' "$scratch/resolved" > "$scratch/threads"; reject 'Dependabot unresolved thread'
 cp "$scratch/resolved" "$scratch/threads"

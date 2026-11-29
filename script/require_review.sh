@@ -45,8 +45,8 @@ if [[ "$dependabot" == true ]]; then
       | max_by(.id) | . != null and .state == "APPROVED" and .commit_id == $sha
     ' <<< "$reviews" > /dev/null \
         || fail "Dependabot PR #$number needs the repository owner's approving review of the current head $expected (CodeRabbit and Codex do not reliably review bot PRs)."
-    if jq -e '. != null and .state == "CHANGES_REQUESTED"' <<< "$coderabbit" > /dev/null; then
-        fail "CodeRabbit requested changes on Dependabot PR #$number; handle its feedback first."
+    if jq -e --arg sha "$expected" '. != null and .state == "CHANGES_REQUESTED" and .commit_id == $sha' <<< "$coderabbit" > /dev/null; then
+        fail "CodeRabbit requested changes on head $expected of Dependabot PR #$number; handle its feedback first."
     fi
     # Each Codex review section that refers to the current head must be clean on its own.
     jq -e --arg sha "$expected" "[.code_review, .security_review] | map(select(. != null and .commit_sha == \$sha)) | all($clean_review)" <<< "$codex" > /dev/null \
