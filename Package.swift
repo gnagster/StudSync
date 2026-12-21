@@ -8,7 +8,7 @@ let package = Package(
     products: [.executable(name: "StudSync", targets: ["StudSyncApp"])],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", exact: "2.14.4"),
-        .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.10.1")
+        .package(url: "https://github.com/sparkle-project/Sparkle.git", exact: "2.11.0")
     ],
     targets: [
         .target(name: "StudSyncCore", dependencies: ["SwiftSoup"]),
