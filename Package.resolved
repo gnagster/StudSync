@@ -1,5 +1,5 @@
 {
-  "originHash" : "6f0e2f5875f9e8f3588f6e79fabeaae4fb1088797527708eceb67c3f29b16719",
+  "originHash" : "4043f4b2791cfac234ba35ae99b0311df3b16df348730fd4bc418170a679521c",
   "pins" : [
     {
       "identity" : "sparkle",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scinfu/SwiftSoup.git",
       "state" : {
-        "revision" : "8397a860c6955924b584c50c5265c6aac0970015",
-        "version" : "2.14.4"
+        "revision" : "55eb40465437a832f1d1c8b633fae1ee4adac5f4",
+        "version" : "2.15.1"
       }
     }
   ],
